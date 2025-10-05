@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>流れる水のはたらき 学習サイト</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .tab-button {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            background-color: #f3f4f6;
+            border-bottom: 2px solid transparent;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .tab-button.active {
+            background-color: white;
+            border-color: #3b82f6;
+            color: #3b82f6;
+        }
+        .panel {
+            display: none;
+            padding: 2rem;
+            background-color: white;
+            border: 1px solid #e5e7eb;
+            border-top: none;
+            border-radius: 0 0 0.5rem 0.5rem;
+        }
+        .panel.active {
+            display: block;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800">
+
+    <div class="container mx-auto p-4 md:p-8">
+        <header class="text-center mb-12">
+            <h1 class="text-4xl md:text-5xl font-bold text-blue-600">🌊 流れる水のはたらき</h1>
+            <p class="mt-4 text-lg text-gray-600">実験を計画し、水のふしぎを解き明かそう！</p>
+        </header>
+
+        <div class="bg-white rounded-t-lg shadow-sm">
+            <div role="tablist" class="flex border-b border-gray-200">
+                <button id="tab-step1" role="tab" class="tab-button active">Step 1: 計画しよう</button>
+                <button id="tab-step2" role="tab" class="tab-button">Step 2: 実験・記録しよう</button>
+                <button id="tab-step3" role="tab" class="tab-button">Step 3: 考察・まとめよう</button>
+            </div>
+        </div>
+
+        <div id="panel-step1" class="panel active">
+            <h2 class="text-2xl font-bold mb-4">問題と予想</h2>
+            <p class="mb-6">大雨が降ると川の様子が大きく変わるのはなぜだろう？流れる水の「何」が変わると、土地の様子は変わるのか、予想を立ててみよう。</p>
+            <textarea id="hypothesis" class="w-full p-2 border rounded-md" rows="4" placeholder="（例）水の量が多いほど、土はたくさんけずられると思う。なぜなら…"></textarea>
+
+            <h2 class="text-2xl font-bold mt-8 mb-4">実験計画</h2>
+            <p class="mb-6">予想が正しいか確かめるために、実験の計画を立てよう。大事なのは、<strong class="text-red-500">比べる条件（変える条件）を一つだけにする</strong>こと！</p>
+            
+            <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
+                <div class="mb-4">
+                    <label class="block font-bold mb-2 text-lg">1. 何を調べる実験？（変える条件）</label>
+                    <div class="flex items-center space-x-4">
+                        <label><input type="radio" name="condition" value="water_volume" checked> 水の量</label>
+                        <label><input type="radio" name="condition" value="slope"> 土地のかたむき</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="unchanged-conditions" class="block font-bold mb-2 text-lg">2. 同じにする条件は？</label>
+                    <textarea id="unchanged-conditions" class="w-full p-2 border rounded-md" rows="3" placeholder="（例）・土地のかたむきは同じにする。&#10;・流す土の量は同じにする。"></textarea>
+                </div>
+                
+                <div>
+                    <label for="what-to-record" class="block font-bold mb-2 text-lg">3. 何を記録する？</label>
+                    <textarea id="what-to-record" class="w-full p-2 border rounded-md" rows="3" placeholder="（例）・土がどれくらいけずられたか（深さや広さ）。&#10;・置いた石がどれくらい動いたか。"></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <div id="panel-step2" class="panel">
+            <h2 class="text-2xl font-bold mb-4">実験結果の記録</h2>
+            <p class="mb-6">実験をしたら、条件と結果をくわしく記録しよう。写真は「ファイルを選択」から追加できます。</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 bg-gray-50 p-6 rounded-lg border">
+                <div>
+                    <h3 class="font-bold mb-2">【実験の条件】</h3>
+                    <div class="mb-2">
+                        <label for="record-volume" class="block">水の量 (ml)</label>
+                        <input type="number" id="record-volume" class="w-full p-2 border rounded-md" placeholder="例: 200">
+                    </div>
+                    <div class="mb-2">
+                        <label for="record-slope" class="block">かたむき</label>
+                        <select id="record-slope" class="w-full p-2 border rounded-md">
+                            <option value="小さい">小さい</option>
+                            <option value="ふつう">ふつう</option>
+                            <option value="大きい">大きい</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                     <h3 class="font-bold mb-2">【実験の結果】</h3>
+                     <div class="mb-2">
+                        <label for="record-erosion" class="block">けずられた深さ (mm)</label>
+                        <input type="number" id="record-erosion" class="w-full p-2 border rounded-md" placeholder="例: 15">
+                    </div>
+                    <div class="mb-2">
+                        <label for="record-distance" class="block">石が動いたきょり (cm)</label>
+                        <input type="number" id="record-distance" class="w-full p-2 border rounded-md" placeholder="例: 30">
+                    </div>
+                </div>
+                <div class="md:col-span-2">
+                    <label for="record-notes" class="block font-bold mb-2">気づいたこと</label>
+                    <textarea id="record-notes" class="w-full p-2 border rounded-md" rows="3" placeholder="けずられ方、土の積もり方、水の流れ方など、気づいたことを書こう。"></textarea>
+                </div>
+                 <div class="md:col-span-2">
+                    <label for="record-image" class="block font-bold mb-2">写真・スケッチ</label>
+                    <input type="file" id="record-image" class="w-full text-sm">
+                </div>
+                <div class="md:col-span-2 text-right">
+                    <button id="add-record-btn" class="bg-blue-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-blue-700">この内容で記録を追加</button>
+                </div>
+            </div>
+            
+            <h3 class="text-xl font-bold mt-8 mb-4">実験記録メモ (最大50件)</h3>
+            <div class="h-[400px] overflow-y-auto border rounded-lg">
+                <table class="w-full text-left">
+                    <thead class="bg-gray-100 sticky top-0">
+                        <tr>
+                            <th class="p-2 border">#</th>
+                            <th class="p-2 border">水の量(ml)</th>
+                            <th class="p-2 border">かたむき</th>
+                            <th class="p-2 border">けずられた深さ(mm)</th>
+                            <th class="p-2 border">石のきょり(cm)</th>
+                            <th class="p-2 border">気づいたこと</th>
+                            <th class="p-2 border">画像</th>
+                        </tr>
+                    </thead>
+                    <tbody id="record-log-body">
+                        </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div id="panel-step3" class="panel">
+            <h2 class="text-2xl font-bold mb-4">結果の比較と考察</h2>
+            <p class="mb-6">記録した結果を比べてみよう。「変えた条件」によって「結果」がどう変わったかな？そこから何が言えるか、考察してみよう。</p>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div>
+                    <h3 class="font-bold mb-2 text-lg">📈 結果グラフ</h3>
+                    <p class="text-sm mb-4">下のボタンで、グラフで比べたいデータを選んでください。</p>
+                    <div class="flex space-x-2 mb-4">
+                        <button class="chart-btn bg-green-500 text-white px-4 py-1 rounded-full text-sm" data-target="erosion">けずられた深さ</button>
+                        <button class="chart-btn bg-gray-400 text-white px-4 py-1 rounded-full text-sm" data-target="distance">石が動いたきょり</button>
+                    </div>
+                    <canvas id="resultChart"></canvas>
+                </div>
+                <div>
+                    <h3 class="font-bold mb-2 text-lg">🤔 考察と結論</h3>
+                    <textarea id="conclusion" class="w-full p-2 border rounded-md" rows="12" placeholder="（考察の例）水の量を変える実験では、量が多いほど土が深くけずられた。このことから、流れる水の量が多いと、土地をけずるはたらきが大きくなると言える。&#10;&#10;（結論の例）流れる水には土地を「侵食」「運搬」「堆積」させるはたらきがあり、そのはたらきの強さは「水の量」や「流れの速さ（かたむき）」によって変わる。"></textarea>
+                </div>
+            </div>
+            
+        </div>
+    </div>
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const tabs = document.querySelectorAll('.tab-button');
+            const panels = document.querySelectorAll('.panel');
+            let records = [];
+            let chart;
+
+            // タブ切り替え機能
+            tabs.forEach(tab => {
+                tab.addEventListener('click', () => {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    panels.forEach(p => p.classList.remove('active'));
+
+                    tab.classList.add('active');
+                    document.getElementById(tab.id.replace('tab-', 'panel-')).classList.add('active');
+                });
+            });
+
+            // 記録追加機能
+            const addBtn = document.getElementById('add-record-btn');
+            addBtn.addEventListener('click', () => {
+                if (records.length >= 50) {
+                    alert('記録は50件までです。');
+                    return;
+                }
+
+                const newRecord = {
+                    id: records.length + 1,
+                    volume: document.getElementById('record-volume').value,
+                    slope: document.getElementById('record-slope').value,
+                    erosion: document.getElementById('record-erosion').value,
+                    distance: document.getElementById('record-distance').value,
+                    notes: document.getElementById('record-notes').value,
+                    image: document.getElementById('record-image').files[0]
+                };
+
+                records.push(newRecord);
+                updateRecordTable();
+                updateChart('erosion'); // デフォルトで「けずられた深さ」を更新
+                clearInputFields();
+            });
+
+            // 記録テーブルの更新
+            function updateRecordTable() {
+                const tbody = document.getElementById('record-log-body');
+                tbody.innerHTML = '';
+                records.forEach(record => {
+                    const row = document.createElement('tr');
+                    
+                    let imageUrl = 'なし';
+                    if (record.image) {
+                        imageUrl = `<a href="${URL.createObjectURL(record.image)}" target="_blank" class="text-blue-500 hover:underline">画像あり</a>`;
+                    }
+
+                    row.innerHTML = `
+                        <td class="p-2 border">${record.id}</td>
+                        <td class="p-2 border">${record.volume || '未入力'}</td>
+                        <td class="p-2 border">${record.slope || '未入力'}</td>
+                        <td class="p-2 border">${record.erosion || '未入力'}</td>
+                        <td class="p-2 border">${record.distance || '未入力'}</td>
+                        <td class="p-2 border text-sm">${record.notes || '未入力'}</td>
+                        <td class="p-2 border">${imageUrl}</td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            }
+
+            // 入力欄のクリア
+            function clearInputFields() {
+                document.getElementById('record-volume').value = '';
+                document.getElementById('record-slope').value = '小さい';
+                document.getElementById('record-erosion').value = '';
+                document.getElementById('record-distance').value = '';
+                document.getElementById('record-notes').value = '';
+                document.getElementById('record-image').value = '';
+            }
+
+            // グラフ描画・更新
+            function updateChart(target) {
+                const ctx = document.getElementById('resultChart').getContext('2d');
+                const labels = records.map(r => `実験 #${r.id}`);
+                const data = records.map(r => r[target] || 0);
+
+                let labelText = '';
+                if(target === 'erosion') labelText = 'けずられた深さ (mm)';
+                if(target === 'distance') labelText = '石が動いたきょり (cm)';
+                
+                // 既存のチャートがあれば破棄
+                if (chart) {
+                    chart.destroy();
+                }
+
+                chart = new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: labelText,
+                            data: data,
+                            backgroundColor: 'rgba(59, 130, 246, 0.5)',
+                            borderColor: 'rgba(59, 130, 246, 1)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+
+            // グラフ切り替えボタン
+            const chartBtns = document.querySelectorAll('.chart-btn');
+            chartBtns.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    // ボタンの見た目を更新
+                    chartBtns.forEach(b => {
+                        b.classList.remove('bg-green-500');
+                        b.classList.add('bg-gray-400');
+                    });
+                    btn.classList.remove('bg-gray-400');
+                    btn.classList.add('bg-green-500');
+
+                    // グラフを更新
+                    updateChart(btn.dataset.target);
+                });
+            });
+            
+            // Step3のパネルが開かれたときに初めてグラフを描画
+            document.getElementById('tab-step3').addEventListener('click', () => {
+                if(records.length > 0) {
+                     // デフォルトまたは選択中のボタンのデータでグラフを更新
+                    const activeBtn = document.querySelector('.chart-btn.bg-green-500');
+                    updateChart(activeBtn.dataset.target);
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>
+
